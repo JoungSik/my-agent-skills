@@ -5,4 +5,4 @@ home/.claude/CLAUDE.md
 
 # 백업·임시 파일
 *.bak
-.installed_skills.tmp
+home/.agents/shared.md.new

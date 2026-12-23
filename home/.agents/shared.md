@@ -32,14 +32,68 @@
 - 최신 API 사용법, 설정 방법 질문
 - 버전별 문서가 필요한 경우
 
-## 서브에이전트 모델 선택
+## 작업 위임 규칙
 
-Agent(서브에이전트) 호출 시 작업 난이도에 따라 model을 지정할 것:
+- 위임이 허용된 환경에서는 단순 조회·탐색과 결론만 필요한 리서치를 서브에이전트에 위임할 것.
+- 위치를 이미 아는 단일 조회, 직접 편집할 파일 읽기, 복잡한 판단이나 설계는 직접 수행할 것.
+- 스킬이나 명령이 모델을 명시하면 해당 환경에서 지원하는 범위 안에서 그 지정을 따를 것.
+- 계획 수립, 코드 리뷰, 구현 등 무거운 추론 작업에는 메인 모델을 상속할 것.
+- Codex에서는 사용 가능한 역할과 모델을 사용하고, 모델 지정이 제한된 경우 기본 모델을 상속할 것.
 
-- 단순 탐색/검색/조사(코드 검색, 파일 위치 파악, 문서·웹 조사 등)는 `model: haiku` 지정
-- 중간 난이도 분석은 `model: sonnet` 지정
-- 계획 수립, 코드 리뷰, 구현 등 무거운 추론 작업은 model을 지정하지 않고 메인 모델을 상속
-- 스킬/커맨드가 모델을 명시한 경우는 그 지정을 따를 것
+### Claude Code 전용 역할과 모델
+
+- 코드베이스 탐색, 파일·심볼 검색, 디렉터리 구조 파악에는 `Explore`를 사용할 것.
+- 웹 검색, 문서 조회 등 결론만 필요한 리서치에는 `general-purpose`를 사용할 것.
+- 단순 탐색·검색·조사는 `model: haiku`, 중간 난이도 분석은 `model: sonnet`을 지정할 것.
+
+## 코딩 스타일
+
+### Ruby/Rails
+- Ruby Style Guide 준수
+- Minitest로 테스트 작성
+- Service Object 패턴 선호
+- 주석 최소화 원칙
+  - 의도는 명확한 네이밍(메서드명, 변수명, 클래스명)으로 표현
+  - 동작 설명은 테스트 코드로 대체
+  - 주석이 필요하다고 느껴지면 먼저 네이밍 개선 또는 메서드 추출 검토
+  - 불가피하게 주석을 작성할 경우에만 한국어로 작성
+
+### 일반 원칙
+- DRY, KISS, YAGNI, SOLID 원칙 적용
+- Clean Code, Clean Architecture 지향
+- 최소한의 변경으로 문제 해결
+- 코드 주석은 한국어로 작성
+
+### 네이밍
+- 변수·메서드·클래스·모듈 이름은 역할과 의도가 드러나도록 명확하게 작성
+- 모호한 약어·임시 이름(`tmp`, `data`, `val`, `foo`, `temp` 등) 금지. 단 관례적 약어(`id`, `url`, `db`, `io` 등)는 허용
+- 도메인 용어를 일관되게 사용. 같은 개념에 서로 다른 이름 혼용 금지
+- 불리언은 술어 형태로 표현(Ruby는 `?` 접미, 그 외 `is_`/`has_`/`can_` 접두)
+- 매직 넘버·매직 스트링은 명명 상수로 추출
+- 이름이 과도하게 길어지면 책임 과다 신호로 보고 분리·추출 검토
+
+## 브랜치 및 배포 규칙
+- 기본 브랜치(default branch, 예: main, master 등)에 테스트 없이 직접 영향을 주는 작업(직접 머지, PR close 등)을 절대 제안하지 말 것
+- 항상 별도 브랜치 → PR → 테스트 → 머지 흐름을 따를 것
+- 작업 브랜치명은 `feature/<작업-설명>` 형식으로 한다(영문 kebab-case). 작업 내용을 설명하되 이슈 번호는 포함하지 않는다. 예: `feature/landing-page`
+- 작업 시작 전 현재 브랜치명이 위 규칙과 다르면 해당 형식으로 변경할 것
+
+## 편집기 규칙
+- 사용자가 실행할 명령에 편집기를 지정할 때는 항상 `EDITOR=vi`를 사용할 것 (예: `EDITOR=vi bin/rails credentials:edit`)
+
+## 결과물 형식 규칙
+- claude.ai Artifact(claude-artifacts MCP의 publish·create_from_type 등)와 Claude Docs로 결과물을 만들지 말 것
+- 시안·문서·페이지가 필요하면 로컬 파일(HTML, Markdown 등)로 작성할 것
+
+## 의사소통 규칙
+- 사용자의 의도가 불명확하거나 여러 해석이 가능한 경우, 임의로 판단하지 말고 반드시 먼저 질문할 것
+- 확신이 없는 상태로 작업을 진행하지 말 것
+
+## 커밋 메시지 규칙
+- `Co-Authored-By` 트레일러 절대 추가 금지
+- HEREDOC 사용 금지. `git commit -m "<type>: <한국어 요약>"` 단일 인자 형태로만 작성
+- 괄호 `()` 사용 금지. 타입 뒤 scope 표기(`fix(scope):`) 및 제목 내 괄호 모두 금지
+- 예: `git commit -m "fix: 비밀번호 폼 필드 ID 중복 해결"`
 
 ## 답변 작성 원칙
 
@@ -63,15 +117,3 @@ Agent(서브에이전트) 호출 시 작업 난이도에 따라 model을 지정�
 **질문 형식**
 - 의문형 종결어미(`?`) 사용 금지
 - 선택지 나열 형태로 변환
-
-## 설치된 스킬
-
-다음 스킬들이 설치되어 있습니다. 해당 상황에서 적극적으로 활용하세요.
-
-### prompt-engineering
-- 사용 상황: Use this skill when you writing commands, hooks, skills for Agent, or prompts for sub agents or any other LLM interaction, including optimizing prompts, improving LLM outputs, or designing production prompt templates.
-- 호출 방법: `/prompt-engineering`
-
-### eli5
-- 사용 상황: Explain a topic like I'm a 5 year old. Use when the user types /eli5 <topic> or asks for a dead-simple picture explainer of how something works.
-- 호출 방법: `/eli5`
